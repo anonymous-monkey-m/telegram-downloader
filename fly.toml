@@ -1,0 +1,25 @@
+# Fly.io worker configuration for @Muse_downloader_bot
+# Replace app name if needed, then set secrets via:
+#   fly secrets set BOT_TOKEN=... ALLOWED_USER_ID=... ALLOWED_CHAT_IDS=...
+# Optional (if using Postgres/Neon instead of local SQLite volume):
+#   fly secrets set DATABASE_URL=...
+
+app = "muse-downloader-bot"
+primary_region = "dfw"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  LONG_POLL = "1"
+  AUTO_UPDATE_YTDLP = "1"
+  STATE_DB = "/data/state.db"
+
+[[mounts]]
+  source = "dlbot_data"
+  destination = "/data"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

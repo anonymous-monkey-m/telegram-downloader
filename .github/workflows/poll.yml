@@ -1,5 +1,8 @@
 name: telegram-downloader
 
+# Executing on GitHub Actions (existing BOT_TOKEN secret lives here).
+# Disable this cron BEFORE starting an always-on LONG_POLL=1 worker
+# (Fly.io / Railway): only ONE getUpdates consumer may run per bot token.
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -23,9 +26,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
+
       - name: Install downloaders (always latest yt-dlp)
         run: |
-          pip install --break-system-packages -U yt-dlp gallery-dl || pip install -U yt-dlp gallery-dl
+          pip install --break-system-packages -U yt-dlp gallery-dl 'psycopg[binary]' || pip install -U yt-dlp gallery-dl 'psycopg[binary]'
           yt-dlp --version
 
       - name: Write cookies file (optional)
@@ -39,8 +43,10 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ALLOWED_CHAT_IDS: ${{ secrets.ALLOWED_CHAT_IDS }}
           ALLOWED_USER_ID: ${{ secrets.ALLOWED_USER_ID }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           COOKIES_FILE: ${{ runner.temp }}/cookies.txt
           STATE_FILE: state.json
+          LONG_POLL: "0"
         run: python3 bot/bot.py
 
       - name: Save state
